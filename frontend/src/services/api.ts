@@ -64,11 +64,25 @@ async function request<T>(
     }
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
+  const url = `${API_BASE}${path}`;
+  let res = await fetch(url, {
     ...options,
     headers,
     credentials: 'include',
   });
+
+  // Retry once on transient cold-start gateway/startup responses for idempotent GET requests
+  if (
+    (!options.method || options.method.toUpperCase() === 'GET') &&
+    (res.status === 502 || res.status === 503 || res.status === 504)
+  ) {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    res = await fetch(url, {
+      ...options,
+      headers,
+      credentials: 'include',
+    });
+  }
 
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;

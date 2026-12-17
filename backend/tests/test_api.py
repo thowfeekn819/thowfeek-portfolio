@@ -1,8 +1,10 @@
 import os
+import time
 import pytest
 from fastapi.testclient import TestClient
 
-os.environ.setdefault("MONGODB_DB_NAME", "thowfeek_portfolio_test")
+os.environ["MONGODB_URI"] = "mongodb://127.0.0.1:27017"
+os.environ["MONGODB_DB_NAME"] = "thowfeek_portfolio_test"
 
 from app.main import app
 
@@ -10,6 +12,11 @@ from app.main import app
 @pytest.fixture(scope="module")
 def client():
     with TestClient(app) as c:
+        for _ in range(30):
+            res = c.get("/api/health")
+            if res.status_code == 200 and res.json().get("status") == "ok":
+                break
+            time.sleep(0.25)
         yield c
 
 
