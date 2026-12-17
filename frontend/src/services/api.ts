@@ -12,7 +12,10 @@ import type {
   SocialLink,
 } from '../types/portfolio';
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const API_BASE = (
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD ? 'https://thowfeek-portfolio.onrender.com' : '')
+).replace(/\/$/, '');
 const TOKEN_KEY = 'thowfeek_admin_token';
 
 export function resolveAssetUrl(path?: string): string {
