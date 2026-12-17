@@ -1,0 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+html.dark {
+  color-scheme: dark;
+  --bg-primary-rgb: 8 11 18;
+  --bg-secondary-rgb: 16 21 34;
+  --bg-card-rgb: 18 24 39;
+  --text-primary-rgb: 248 250 252;
+  --text-secondary-rgb: 148 163 184;
+  --accent-brand-rgb: 139 92 246;
+  --accent-fg-rgb: 167 139 250;
+  --cyan-brand-rgb: 56 189 248;
+  --cyan-fg-rgb: 56 189 248;
+
+  --bg-primary: #080b12;
+  --bg-secondary: #101522;
+  --bg-card: #121827;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --hover-surface: rgba(255, 255, 255, 0.06);
+  --track-bg: rgba(255, 255, 255, 0.1);
+  --glass-bg: rgba(18, 24, 39, 0.76);
+  --grid-line: rgba(148, 163, 184, 0.06);
+
+  --gradient-start: #a78bfa;
+  --gradient-end: #38bdf8;
+
+  --status-success-fg: #34d399;
+  --status-success-bg: rgba(16, 185, 129, 0.14);
+  --status-success-border: rgba(16, 185, 129, 0.32);
+
+  --status-danger-fg: #fb7185;
+  --status-danger-bg: rgba(244, 63, 94, 0.12);
+  --status-danger-border: rgba(244, 63, 94, 0.3);
+
+  --shadow-glow: 0 0 40px -10px rgba(139, 92, 246, 0.38);
+  --shadow-glow-cyan: 0 0 40px -10px rgba(56, 189, 248, 0.32);
+  --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+}
+
+html.light {
+  color-scheme: light;
+  --bg-primary-rgb: 248 250 252;
+  --bg-secondary-rgb: 238 242 247;
+  --bg-card-rgb: 255 255 255;
+  --text-primary-rgb: 15 23 42;
+  --text-secondary-rgb: 71 85 105;
+  --accent-brand-rgb: 124 58 237;
+  --accent-fg-rgb: 109 40 217;
+  --cyan-brand-rgb: 2 132 199;
+  --cyan-fg-rgb: 3 105 161;
+
+  --bg-primary: #f8fafc;
+  --bg-secondary: #eef2f7;
+  --bg-card: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --border-subtle: rgba(15, 23, 42, 0.12);
+  --hover-surface: rgba(15, 23, 42, 0.05);
+  --track-bg: rgba(15, 23, 42, 0.1);
+  --glass-bg: rgba(255, 255, 255, 0.9);
+  --grid-line: rgba(15, 23, 42, 0.05);
+
+  --gradient-start: #5b21b6;
+  --gradient-end: #0369a1;
+
+  --status-success-fg: #047857;
+  --status-success-bg: rgba(16, 185, 129, 0.12);
+  --status-success-border: rgba(5, 150, 105, 0.3);
+
+  --status-danger-fg: #be123c;
+  --status-danger-bg: rgba(225, 29, 72, 0.1);
+  --status-danger-border: rgba(225, 29, 72, 0.28);
+
+  --shadow-glow: 0 10px 30px -10px rgba(124, 58, 237, 0.24);
+  --shadow-glow-cyan: 0 10px 30px -10px rgba(2, 132, 199, 0.2);
+  --shadow-card: 0 10px 28px -12px rgba(15, 23, 42, 0.12);
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gradient-border {
+  position: relative;
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.55),
+    rgba(56, 189, 248, 0.45),
+    rgba(139, 92, 246, 0.25)
+  );
+  background-size: 200% 200%;
+  animation: gradientShift 6s ease infinite;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.bg-tech-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

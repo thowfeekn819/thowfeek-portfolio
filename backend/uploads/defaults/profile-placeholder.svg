@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 540" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#121827"/>
+      <stop offset="55%" stop-color="#181F35"/>
+      <stop offset="100%" stop-color="#0D1220"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="80" y1="60" x2="400" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="50%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.32"/>
+      <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#080B12" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="540" rx="32" fill="url(#bg)"/>
+  <rect width="480" height="540" rx="32" fill="url(#glow)"/>
+  <g opacity="0.14" stroke="#94A3B8" stroke-width="1">
+    <path d="M0 90H480M0 180H480M0 270H480M0 360H480M0 450H480"/>
+    <path d="M96 0V540M192 0V540M288 0V540M384 0V540"/>
+  </g>
+  <circle cx="240" cy="215" r="108" fill="#0B101B" stroke="url(#accent)" stroke-width="2.5"/>
+  <circle cx="240" cy="188" r="36" fill="url(#accent)" fill-opacity="0.22" stroke="url(#accent)" stroke-width="2"/>
+  <path d="M174 282C184 246 210 232 240 232C270 232 296 246 306 282" stroke="url(#accent)" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="84" y="362" width="312" height="92" rx="18" fill="#0B101B" fill-opacity="0.88" stroke="rgba(255,255,255,0.12)"/>
+  <text x="240" y="402" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="22" font-weight="700" letter-spacing="2">THOWFEEK.N</text>
+  <text x="240" y="430" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="12" letter-spacing="1.2">UPLOAD PROFILE PHOTO VIA ADMIN PANEL</text>
+</svg>

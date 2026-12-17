@@ -1,0 +1,75 @@
+import {
+  Atom,
+  Bot,
+  Bug,
+  Code,
+  Code2,
+  Coffee,
+  Compass,
+  Cpu,
+  Database,
+  FileCode2,
+  Flame,
+  GitBranch,
+  Github,
+  Globe,
+  HardDrive,
+  Layers,
+  Lightbulb,
+  Link as LinkIcon,
+  Linkedin,
+  Mail,
+  Palette,
+  Rocket,
+  Server,
+  Shield,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Terminal,
+  Webhook,
+  type LucideIcon,
+} from 'lucide-react';
+
+const ICON_MAP: Record<string, LucideIcon> = {
+  Atom,
+  Bot,
+  Bug,
+  Code,
+  Code2,
+  Coffee,
+  Compass,
+  Cpu,
+  Database,
+  FileCode2,
+  Flame,
+  GitBranch,
+  Github,
+  Globe,
+  HardDrive,
+  Layers,
+  Lightbulb,
+  Link: LinkIcon,
+  Linkedin,
+  Mail,
+  Palette,
+  Rocket,
+  Server,
+  Shield,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Terminal,
+  Webhook,
+};
+
+export function DynamicIcon({
+  name,
+  className = 'w-5 h-5',
+}: {
+  name?: string;
+  className?: string;
+}) {
+  const Icon = (name && ICON_MAP[name]) || Sparkles;
+  return <Icon className={className} aria-hidden="true" />;
+}

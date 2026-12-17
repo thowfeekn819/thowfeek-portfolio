@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B0F1E"/>
+      <stop offset="100%" stop-color="#191330"/>
+    </linearGradient>
+    <linearGradient id="a2" x1="250" y1="120" x2="550" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#g2)"/>
+  <circle cx="400" cy="235" r="145" stroke="url(#a2)" stroke-opacity="0.22" stroke-width="1.5"/>
+  <circle cx="400" cy="235" r="108" stroke="url(#a2)" stroke-opacity="0.45" stroke-width="2"/>
+  <circle cx="400" cy="235" r="72" fill="url(#a2)" fill-opacity="0.14" stroke="url(#a2)" stroke-width="2.5"/>
+  <path d="M352 235H368L378 205L394 265L408 195L422 255L432 235H448" stroke="#F8FAFC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="400" y="425" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="18" font-weight="700" letter-spacing="3">NEXA AI</text>
+  <text x="400" y="450" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="12" letter-spacing="1.5">VOICE &amp; TEXT INTELLIGENT ASSISTANT</text>
+</svg>
