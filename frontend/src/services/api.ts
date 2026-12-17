@@ -73,16 +73,26 @@ async function request<T>(
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;
     try {
-      const errBody = await res.json();
-      if (typeof errBody?.detail === 'string') {
-        detail = errBody.detail;
-      } else if (Array.isArray(errBody?.detail)) {
-        detail = errBody.detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(', ');
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const errBody = await res.json();
+        if (typeof errBody?.detail === 'string') {
+          detail = errBody.detail;
+        } else if (Array.isArray(errBody?.detail)) {
+          detail = errBody.detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(', ');
+        }
       }
     } catch {
       // keep default detail
     }
     throw new Error(detail);
+  }
+
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      'API returned non-JSON response. Please check VITE_API_BASE_URL or backend routing.'
+    );
   }
 
   return res.json() as Promise<T>;
