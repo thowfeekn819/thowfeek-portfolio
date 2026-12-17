@@ -27,27 +27,31 @@ async def initialize_database() -> bool:
         return False
 
 
-async def retry_database_initialization() -> None:
+async def ensure_database_loop() -> None:
     while True:
-        await asyncio.sleep(30)
         if await initialize_database():
             return
+        await asyncio.sleep(15)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     ensure_upload_dirs()
-    database_ready = await initialize_database()
-    retry_task = None
-    if not database_ready:
-        retry_task = asyncio.create_task(retry_database_initialization())
+    # Try connecting quickly, or continue retrying in background so uvicorn binds $PORT immediately
+    db_task = asyncio.create_task(ensure_database_loop())
+    try:
+        await asyncio.wait_for(asyncio.shield(db_task), timeout=3.0)
+    except asyncio.TimeoutError:
+        logger.warning("MongoDB connection still in progress; binding HTTP port and retrying in background.")
+    except Exception:
+        pass
     try:
         yield
     finally:
-        if retry_task is not None:
-            retry_task.cancel()
+        if not db_task.done():
+            db_task.cancel()
             try:
-                await retry_task
+                await db_task
             except asyncio.CancelledError:
                 pass
         await close_mongo_connection()

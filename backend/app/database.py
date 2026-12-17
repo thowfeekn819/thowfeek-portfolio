@@ -1,9 +1,12 @@
 from datetime import datetime, timezone
 import logging
+import ssl
 from typing import Any, Dict, Optional
 from bson import ObjectId
 import certifi
+from fastapi import HTTPException, status
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
+import pymongo
 from pymongo import ASCENDING, DESCENDING
 
 from app.config import settings
@@ -42,8 +45,11 @@ async def connect_to_mongo() -> AsyncIOMotorDatabase:
     except Exception as exc:
         if "TLSV1_ALERT_INTERNAL_ERROR" in str(exc) or "SSL handshake failed" in str(exc):
             logger.error(
-                "MongoDB Atlas TLS handshake failed. Verify MongoDB Atlas -> Network Access "
-                "includes 0.0.0.0/0 (Allow Access from Anywhere) so Render can connect."
+                "MongoDB Atlas TLS handshake failed (OpenSSL=%s, pymongo=%s). "
+                "Verify MongoDB Atlas -> Network Access includes 0.0.0.0/0 (Allow Access from Anywhere) "
+                "and is Active.",
+                ssl.OPENSSL_VERSION,
+                pymongo.__version__,
             )
         client.close()
         raise
@@ -64,8 +70,15 @@ async def close_mongo_connection() -> None:
 
 def get_db() -> AsyncIOMotorDatabase:
     if _db is None:
-        raise RuntimeError("Database connection has not been initialized.")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database connection is initializing or unavailable.",
+        )
     return _db
+
+
+def is_db_connected() -> bool:
+    return _db is not None
 
 
 async def ensure_indexes(db: AsyncIOMotorDatabase) -> None:
