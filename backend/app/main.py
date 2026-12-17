@@ -1,4 +1,6 @@
 from contextlib import asynccontextmanager
+import asyncio
+import logging
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,13 +13,44 @@ from app.seed import seed_initial_data
 from app.utils.files import ensure_upload_dirs
 
 
+logger = logging.getLogger(__name__)
+
+
+async def initialize_database() -> bool:
+    try:
+        db = await connect_to_mongo()
+        await seed_initial_data(db)
+        logger.info("MongoDB initialized successfully")
+        return True
+    except Exception as exc:
+        logger.error("MongoDB unavailable: %s", exc)
+        return False
+
+
+async def retry_database_initialization() -> None:
+    while True:
+        await asyncio.sleep(30)
+        if await initialize_database():
+            return
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     ensure_upload_dirs()
-    db = await connect_to_mongo()
-    await seed_initial_data(db)
-    yield
-    await close_mongo_connection()
+    database_ready = await initialize_database()
+    retry_task = None
+    if not database_ready:
+        retry_task = asyncio.create_task(retry_database_initialization())
+    try:
+        yield
+    finally:
+        if retry_task is not None:
+            retry_task.cancel()
+            try:
+                await retry_task
+            except asyncio.CancelledError:
+                pass
+        await close_mongo_connection()
 
 
 app = FastAPI(

@@ -1,10 +1,14 @@
 from datetime import datetime, timezone
+import logging
 from typing import Any, Dict, Optional
 from bson import ObjectId
+import certifi
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 from pymongo import ASCENDING, DESCENDING
 
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 _client: Optional[AsyncIOMotorClient] = None
 _db: Optional[AsyncIOMotorDatabase] = None
@@ -16,12 +20,38 @@ def utc_now() -> datetime:
 
 async def connect_to_mongo() -> AsyncIOMotorDatabase:
     global _client, _db
-    if _client is None:
-        _client = AsyncIOMotorClient(settings.MONGODB_URI, serverSelectionTimeoutMS=5000)
-        _db = _client[settings.MONGODB_DB_NAME]
+    if _client is not None and _db is not None:
         await _client.admin.command("ping")
-        await ensure_indexes(_db)
-    return _db
+        return _db
+
+    uri = settings.MONGODB_URI
+    client_kwargs: Dict[str, Any] = {
+        "serverSelectionTimeoutMS": 20000,
+        "connectTimeoutMS": 20000,
+        "socketTimeoutMS": 20000,
+    }
+    lower_uri = uri.lower()
+    if lower_uri.startswith("mongodb+srv://") or "tls=true" in lower_uri or "ssl=true" in lower_uri:
+        client_kwargs["tls"] = True
+        client_kwargs["tlsCAFile"] = certifi.where()
+
+    client = AsyncIOMotorClient(uri, **client_kwargs)
+    db = client[settings.MONGODB_DB_NAME]
+    try:
+        await client.admin.command("ping")
+    except Exception as exc:
+        if "TLSV1_ALERT_INTERNAL_ERROR" in str(exc) or "SSL handshake failed" in str(exc):
+            logger.error(
+                "MongoDB Atlas TLS handshake failed. Verify MongoDB Atlas -> Network Access "
+                "includes 0.0.0.0/0 (Allow Access from Anywhere) so Render can connect."
+            )
+        client.close()
+        raise
+
+    await ensure_indexes(db)
+    _client = client
+    _db = db
+    return db
 
 
 async def close_mongo_connection() -> None:

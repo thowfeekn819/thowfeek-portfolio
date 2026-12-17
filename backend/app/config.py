@@ -1,5 +1,6 @@
 from pathlib import Path
 from typing import List
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -23,6 +24,21 @@ class Settings(BaseSettings):
     ADMIN_PASSWORD: str = "ThowfeekAdmin#2026"
 
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    @field_validator(
+        "MONGODB_URI",
+        "MONGODB_DB_NAME",
+        "JWT_SECRET",
+        "ADMIN_EMAIL",
+        "ADMIN_PASSWORD",
+        "CORS_ORIGINS",
+        mode="before",
+    )
+    @classmethod
+    def strip_surrounding_quotes(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip().strip('"').strip("'").strip()
+        return value
 
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587

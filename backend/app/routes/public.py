@@ -14,9 +14,16 @@ router = APIRouter(prefix="/api", tags=["public"])
 
 @router.get("/health")
 async def health_check():
-    db = get_db()
-    await db.command("ping")
-    return {"status": "ok", "database": settings.MONGODB_DB_NAME}
+    try:
+        db = get_db()
+        await db.command("ping")
+        return {"status": "ok", "database": settings.MONGODB_DB_NAME}
+    except Exception:
+        return {
+            "status": "degraded",
+            "database": settings.MONGODB_DB_NAME,
+            "detail": "Database is temporarily unavailable",
+        }
 
 
 @router.get("/portfolio")
